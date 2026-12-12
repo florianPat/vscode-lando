@@ -55,6 +55,12 @@ Seamlessly integrate [Lando](https://lando.dev) local development environments w
 - **Task Interception**: Automatically redirects PHP commands in VS Code tasks to use Lando
 - **Real path mappings**: Reads the PHP container's mounts from Docker, so compose apps with `app_mount: disabled` and several mounted directories work; host paths passed to PHP are translated into the container (on Windows through `bin/php-paths.ps1`)
 
+#### 🧰 **Editor Integration**
+- **Xdebug**: Creates a "Listen for Xdebug (Lando)" launch configuration with the container's client port and every path mapping; toggles Xdebug through `xdebug-on`/`xdebug-off` tooling, or hands you a tooling snippet to add
+- **Configure Editor Integration**: One command sets the PHP version for DEVSENSE or Intelephense, runs the PHPUnit test explorer (recca0120 or DEVSENSE) and PHPStan (SanderRonde) inside the container, and writes `.symfony-lsp.json` for Symfony Language Tools, including the kernel entry point when `bin/console` is a host wrapper, for each extension that is installed
+- **Tasks**: Every tooling command is a VS Code task of type `lando`, usable from "Run Task", in `tasks.json` and as `preLaunchTask`
+- **Database**: Import a dump with `lando db-import`, export with `lando db-export`, or open the database in the app registered for `mysql://` or `postgresql://` URLs
+
 #### ⚙️ **Configuration & Management**
 - **Multi-App Support**: Detects multiple Lando apps in workspace, switch between them easily
 - **Status Monitoring**: Real-time status bar indicator with configurable polling interval
@@ -101,7 +107,6 @@ Seamlessly integrate [Lando](https://lando.dev) local development environments w
 - [ ] Integrated log viewer panel with filtering and search
 
 ### 🚀 Future Roadmap
-- Automatic Xdebug configuration
 - Integration with hosting platforms (Pantheon, Acquia, etc.)
 
 ## Installation
@@ -151,6 +156,22 @@ Access these commands via the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 - **"Refresh PHP Configuration"** - Refresh PHP settings
 - **"Test PHP Wrapper"** - Test PHP integration in a new terminal
 - **"Lando: Open Documentation"** - Browse categorized Lando docs with context-aware suggestions
+- **"Lando: Configure Editor Integration"** - Xdebug launch configuration, PHP version, PHPUnit, PHPStan and Symfony Language Tools in one step
+- **"Lando: Create Xdebug Launch Configuration"** - Write only the launch configuration
+- **"Lando: Toggle Xdebug"** - Switch step debugging on or off in the PHP service
+- **"Lando: Import Database Dump"** / **"Lando: Export Database"** - Run `lando db-import` / `lando db-export`
+- **"Lando: Open Database in External App"** - Open the connection URL of a database service
+
+Tooling as a task in `tasks.json`:
+
+```jsonc
+{
+  "label": "Run tests",
+  "type": "lando",
+  "command": "composer",
+  "args": ["test"]
+}
+```
 
 ## Requirements
 

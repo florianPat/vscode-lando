@@ -16,6 +16,7 @@ import { registerToolingCommands } from "./tooling";
 import { registerAppSelectionCommands } from "./appSelection";
 import { registerDocumentationCommands } from "./documentation";
 import { registerInitCommands } from "./init";
+import { registerEditorIntegrationCommands } from "./editorIntegration";
 import { registerPhpCommands } from "../php/commands";
 
 // Re-export individual registration functions for granular control
@@ -56,6 +57,9 @@ export function registerAllCommands(
   
   // Register init command (create new app)
   registerInitCommands(context, deps.appDetector, deps.outputChannel);
+
+  // Register Xdebug, editor settings and database commands
+  registerEditorIntegrationCommands(context, deps);
 }
 
 /**

@@ -22,6 +22,7 @@ import {
 import { LandoTreeDataProvider } from "./landoTreeDataProvider";
 import { CommandDependencies, LandoConfig, applyProjectToConfig, convertAppToConfig } from "./types";
 import { inspectLandoProject } from "./landoProject";
+import { LANDO_TASK_TYPE, LandoTaskProvider } from "./landoTaskProvider";
 import { registerAllCommands, registerAllCommandsWithPhp } from "./commands";
 import { 
   setupDockerMode, 
@@ -311,6 +312,13 @@ export async function activate(context: vscode.ExtensionContext) {
   // Initialize the Lando app detector
   landoAppDetector = new LandoAppDetector();
   await landoAppDetector.activate(context, outputChannel);
+
+  context.subscriptions.push(
+    vscode.tasks.registerTaskProvider(
+      LANDO_TASK_TYPE,
+      new LandoTaskProvider(() => landoAppDetector?.getApps() ?? [], outputChannel)
+    )
+  );
 
   // Initialize the Lando status monitor
   landoStatusMonitor = new LandoStatusMonitor();

@@ -252,6 +252,36 @@
         "command": "extension.createLandoApp",
         "title": "Lando: Create New App",
         "icon": "$(add)"
+      },
+      {
+        "command": "extension.configureEditorIntegration",
+        "title": "Configure Editor Integration (Xdebug, PHP, PHPUnit, PHPStan, Symfony)",
+        "category": "Lando"
+      },
+      {
+        "command": "extension.configureXdebug",
+        "title": "Create Xdebug Launch Configuration",
+        "category": "Lando"
+      },
+      {
+        "command": "extension.toggleXdebug",
+        "title": "Toggle Xdebug",
+        "category": "Lando"
+      },
+      {
+        "command": "extension.importDatabase",
+        "title": "Import Database Dump",
+        "category": "Lando"
+      },
+      {
+        "command": "extension.exportDatabase",
+        "title": "Export Database",
+        "category": "Lando"
+      },
+      {
+        "command": "extension.openDatabase",
+        "title": "Open Database in External App",
+        "category": "Lando"
       }
     ],
     "submenus": [
@@ -324,6 +354,36 @@
         {
           "command": "extension.openLandoDocumentation",
           "group": "4_info@2"
+        },
+        {
+          "command": "extension.configureEditorIntegration",
+          "group": "5_editor@1",
+          "when": "lando:hasActiveApp && lando:appRunning && !lando:appBusy"
+        },
+        {
+          "command": "extension.configureXdebug",
+          "group": "5_editor@2",
+          "when": "lando:hasActiveApp"
+        },
+        {
+          "command": "extension.toggleXdebug",
+          "group": "5_editor@3",
+          "when": "lando:hasActiveApp && lando:appRunning && !lando:appBusy"
+        },
+        {
+          "command": "extension.importDatabase",
+          "group": "6_database@1",
+          "when": "lando:hasActiveApp && lando:appRunning && !lando:appBusy"
+        },
+        {
+          "command": "extension.exportDatabase",
+          "group": "6_database@2",
+          "when": "lando:hasActiveApp && lando:appRunning && !lando:appBusy"
+        },
+        {
+          "command": "extension.openDatabase",
+          "group": "6_database@3",
+          "when": "lando:hasActiveApp && lando:appRunning && !lando:appBusy"
         }
       ],
       "explorer/context": [
@@ -554,7 +614,32 @@
           "description": "Show service information in tooling command descriptions"
         }
       }
-    }
+    },
+    "taskDefinitions": [
+      {
+        "type": "lando",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The Lando tooling command, e.g. composer or db-import"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Arguments passed to the command"
+          },
+          "app": {
+            "type": "string",
+            "description": "The Lando app name, when the folder holds several apps"
+          }
+        }
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run build",

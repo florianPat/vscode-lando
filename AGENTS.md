@@ -10,6 +10,7 @@ This is a Visual Studio Code extension that provides deep integration for the [L
 
 - **Always update documentation and tests when making changes**
 
+- **Do not write tests that could be handled by the type checker.**
 
 -   **Integration tests** (`src/test/suite/*.test.ts`): Require VS Code runtime. These test extension behavior, command registration, and VS Code API interactions. Place these in the `src/test/suite/` directory.
 

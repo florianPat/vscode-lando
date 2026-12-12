@@ -10,6 +10,7 @@
 import * as vscode from 'vscode';
 import * as yaml from 'js-yaml';
 import Ajv from 'ajv';
+import { filterSchemaErrors, REQUIRED_TOP_LEVEL_KEYS } from './landofileSchemaFilter';
 
 /**
  * The URL of the Landofile JSON schema
@@ -227,13 +228,9 @@ export class LandofileSchemaProvider {
                 strict: false
             });
             
-            // Add custom validation rules for required fields
-            // Note: The official Lando schema may not enforce these as required,
-            // but 'name' and 'recipe' are practically required for a valid Lando app.
-            // This provides better user guidance for common Landofile configurations.
             const enhancedSchema = {
                 ...schema,
-                required: [...(schema.required || []), 'name', 'recipe'].filter(
+                required: [...(schema.required || []), ...REQUIRED_TOP_LEVEL_KEYS].filter(
                     (v, i, a) => a.indexOf(v) === i // Remove duplicates
                 )
             };
@@ -249,14 +246,15 @@ export class LandofileSchemaProvider {
             const diagnostics: vscode.Diagnostic[] = [];
             
             if (validate.errors) {
-                for (const error of validate.errors) {
+                for (const { error, message } of filterSchemaErrors(validate.errors, e => this.formatAjvError(e))) {
                     const range = this.getRangeFromJsonPath(document, error.instancePath);
                     
                     if (range) {
+                        // The published spec lags behind Lando 3, so a schema mismatch is a hint, not an error.
                         const diagnostic = {
                             range: range,
-                            message: this.formatAjvError(error),
-                            severity: vscode.DiagnosticSeverity.Error,
+                            message,
+                            severity: vscode.DiagnosticSeverity.Warning,
                             source: 'landofile'
                         };
                         diagnostics.push(diagnostic);

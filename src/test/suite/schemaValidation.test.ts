@@ -71,8 +71,8 @@ suite("Schema Validation Test Suite", () => {
       assert.ok(diagnostics.length > 0, "JSON schema should validate property types");
     });
     test("JSON schema should validate enum values", async () => {
-      // 'recipe' should be a valid enum value
-      const testContent = `name: test-app\nrecipe: notarecipe\nservices:\n  appserver:\n    type: nginx`;
+      // 'api' only allows 3 or 4; 'recipe' is free-form because plugins can add recipes
+      const testContent = `name: test-app\nservices:\n  appserver:\n    api: 5\n    type: php:8.3`;
       const document = await vscode.workspace.openTextDocument({
         content: testContent,
         language: 'landofile'
@@ -81,7 +81,7 @@ suite("Schema Validation Test Suite", () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
       const diagnostics = vscode.languages.getDiagnostics(document.uri);
       console.log(`Found ${diagnostics.length} diagnostics for invalid enum values`);
-      assert.ok(diagnostics.length > 0, "JSON schema should validate enum values");
+      assert.ok(diagnostics.some(d => d.range.start.line === 3), "JSON schema should validate enum values");
     });
     test("JSON schema should validate nested object structures", async () => {
       // 'services' should be an object, not a string
@@ -129,10 +129,10 @@ suite("Schema Validation Test Suite", () => {
       // Should have diagnostics for both port and ssl
       assert.ok(diagnostics.length > 1, "Should have diagnostics for invalid port type and ssl type");
       
-      // Check that at least one diagnostic is on the 'port' line (line 5)
-      const portLine = diagnostics.some(d => d.range.start.line === 5);
-      console.log(`Found diagnostic on port line (5): ${portLine}`);
-      assert.ok(portLine, "Validation error should appear at the 'port' line");
+      // The spec accepts a string port, so the 'ssl' line (line 6) carries the type error
+      const sslLine = diagnostics.some(d => d.range.start.line === 6);
+      console.log(`Found diagnostic on ssl line (6): ${sslLine}`);
+      assert.ok(sslLine, "Validation error should appear at the 'ssl' line");
     });
   });
 
@@ -172,7 +172,7 @@ services:
     test("Validation provider should detect invalid recipe", async () => {
       // Create a test document with invalid recipe
       const testContent = `name: test-app
-recipe: invalid-recipe
+recipe: Invalid Recipe!
 services:
   appserver:
     type: nginx`;

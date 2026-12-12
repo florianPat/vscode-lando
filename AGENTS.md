@@ -10,7 +10,8 @@ This is a Visual Studio Code extension that provides deep integration for the [L
 
 - **Always update documentation and tests when making changes**
 
-- **Do not write tests that could be handled by the type checker.**
 
-- **Unit tests** (`src/*.test.ts`): Co-located with source files. These test pure logic and do NOT require VS Code APIs. Place these next to the module they test (e.g., `src/landoDocumentation.test.ts` tests `src/landoDocumentation.ts`).
 -   **Integration tests** (`src/test/suite/*.test.ts`): Require VS Code runtime. These test extension behavior, command registration, and VS Code API interactions. Place these in the `src/test/suite/` directory.
+
+## Known Traps
+

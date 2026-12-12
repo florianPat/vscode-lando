@@ -216,7 +216,13 @@ suite("Tooling Detection E2E Test Suite", () => {
           return fs.existsSync(landoPath);
         });
 
-        await vscode.commands.executeCommand("extension.runLandoTooling");
+        // With a Landofile in the workspace the command opens a quick pick and waits for a choice, so close it.
+        const commandDone = vscode.commands.executeCommand("extension.runLandoTooling");
+        if (hasLandoFile) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          await vscode.commands.executeCommand('workbench.action.closeQuickOpen');
+        }
+        await commandDone;
 
         // If there's no active app, we expect an error
         // Note: In test workspace with .lando.yml, the app might be auto-selected

@@ -16,8 +16,8 @@ export function run(): Promise<void> {
 
 	return new Promise(async (c, e) => {
 		try {
-			const testPatternArg = process.argv.find(arg => arg.startsWith('--test-pattern='));
-			const testFilePattern = testPatternArg ? testPatternArg.split('=')[1] : '**/**.test.js';
+			// VS Code does not forward unknown launch arguments to the extension host, so the pattern comes via env.
+			const testFilePattern = process.env.TEST_PATTERN || '**/**.test.js';
 
 			const files = await glob(testFilePattern, { cwd: testsRoot });
 

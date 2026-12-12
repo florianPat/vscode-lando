@@ -24,10 +24,10 @@ async function main() {
 				extensionDevelopmentPath,
 				extensionTestsPath: path.resolve(__dirname, './suite'), // Point to the suite directory
 				vscodeExecutablePath,
+				extensionTestsEnv: { TEST_PATTERN: 'test/suite/noActivation.test.js' },
 				launchArgs: [
 					tempFilePath,
-					'--disable-workspace-trust',
-					'--test-pattern=test/suite/noActivation.test.js' // Pass the pattern to index.ts
+					'--disable-workspace-trust'
 				]
 			});
 		} finally {
@@ -44,11 +44,11 @@ async function main() {
 			extensionDevelopmentPath,
 			extensionTestsPath: path.resolve(__dirname, './suite'), // Point to the suite directory
 			vscodeExecutablePath,
+			// Use glob brace expansion to match both co-located unit tests and integration tests
+			extensionTestsEnv: { TEST_PATTERN: '{*.test.js,test/suite/{extension,schemaValidation,shellDecorationsIntegration,toolingDetection,unit}.test.js}' },
 			launchArgs: [
 				testWorkspaceFile,
-				'--disable-workspace-trust',
-				// Use glob brace expansion to match both co-located unit tests and integration tests
-				'--test-pattern={*.test.js,test/suite/{extension,schemaValidation,shellDecorationsIntegration,toolingDetection,unit}.test.js}'
+				'--disable-workspace-trust'
 			]
 		});
 	} catch (err) {

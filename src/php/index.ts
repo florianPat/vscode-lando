@@ -11,7 +11,7 @@
 
 import * as vscode from "vscode";
 import * as path from "path";
-import { LandoConfig, OriginalPhpSettings } from "../types";
+import { LandoConfig, OriginalPhpSettings, getWorkingDir } from "../types";
 import { configureTerminalEnvironment, restoreTerminalEnvironment } from "./terminalEnv";
 
 // Re-export for convenience
@@ -155,11 +155,8 @@ export async function setupDockerMode(
   landoConfig: LandoConfig,
   outputChannel: vscode.OutputChannel
 ): Promise<void> {
-  const phpService = vscode.workspace.getConfiguration("lando").get("php.service", "appserver");
-  outputChannel.appendLine(
-    `Setting up Docker mode with container: ${landoConfig.cleanAppName}_${phpService}_1`
-  );
-  const workingDir = vscode.workspace.getConfiguration("lando").get("appMount", "/app");
+  outputChannel.appendLine(`Setting up Docker mode with container: ${landoConfig.phpContainer}`);
+  const workingDir = getWorkingDir(landoConfig);
   const phpWrapperPath = getPhpWrapperPath(outputChannel);
   
   // Automatically enable PHP interpreter
@@ -167,8 +164,15 @@ export async function setupDockerMode(
 
   // Set environment variables for the extension process
   process.env.PHP_EXECUTABLE = phpWrapperPath;
-  process.env.VSCODE_LANDO_PHP_CONTAINER = landoConfig.phpService;
+  process.env.VSCODE_LANDO_PHP_CONTAINER = landoConfig.phpContainer;
   process.env.VSCODE_LANDO_EXEC_CWD = workingDir;
+  for (const [name, value] of [["VSCODE_LANDO_PATH_MAP", landoConfig.pathMap], ["VSCODE_LANDO_EXEC_USER", landoConfig.execUser]]) {
+    if (value) {
+      process.env[name!] = value;
+    } else {
+      delete process.env[name!];
+    }
+  }
 
   // Configure terminal environment so that all terminals (including task terminals)
   // have the PHP wrapper in PATH and the required environment variables.
@@ -191,10 +195,10 @@ export async function setupDockerMode(
       terminal.sendText(`cd "${workspaceFolder}"`);
       if (process.platform !== "win32") {
         terminal.sendText(
-          `alias php="VSCODE_LANDO_PHP_CONTAINER='${landoConfig.phpService}' VSCODE_LANDO_EXEC_CWD='${workingDir}' ${phpWrapperPath}"`
+          `alias php="VSCODE_LANDO_PHP_CONTAINER='${landoConfig.phpContainer}' VSCODE_LANDO_EXEC_CWD='${workingDir}' VSCODE_LANDO_PATH_MAP='${landoConfig.pathMap ?? ""}' VSCODE_LANDO_EXEC_USER='${landoConfig.execUser ?? ""}' ${phpWrapperPath}"`
         );
       } else {
-        terminal.sendText(`set VSCODE_LANDO_PHP_CONTAINER=${landoConfig.phpService}`);
+        terminal.sendText(`set VSCODE_LANDO_PHP_CONTAINER=${landoConfig.phpContainer}`);
         terminal.sendText(`set VSCODE_LANDO_EXEC_CWD=${workingDir}`);
         terminal.sendText(`doskey php=${phpWrapperPath} $*`);
       }

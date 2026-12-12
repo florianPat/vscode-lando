@@ -4,6 +4,10 @@
 # Environment variables:
 #   VSCODE_LANDO_PHP_CONTAINER - The Docker container name
 #   VSCODE_LANDO_EXEC_CWD - The working directory inside the container
+#   VSCODE_LANDO_PATH_MAP - Optional host-to-container mappings, "local|remote;local|remote",
+#                           most specific first; host paths in arguments and the current
+#                           directory are translated with it
+#   VSCODE_LANDO_EXEC_USER - Optional user to run PHP as, Lando's meUser of the service
 
 # Check if required environment variables are set
 if [ -z "$VSCODE_LANDO_PHP_CONTAINER" ]; then
@@ -16,7 +20,43 @@ if [ -z "$VSCODE_LANDO_EXEC_CWD" ]; then
     exit 1
 fi
 
-# Execute PHP in the Lando container
+# Prints the container path for a host path, or nothing if no mapping covers it.
+to_remote() {
+    local value="$1" pair local_path remote_path
+    [ -z "$VSCODE_LANDO_PATH_MAP" ] && return
+    IFS=';' read -ra pairs <<< "$VSCODE_LANDO_PATH_MAP"
+    for pair in "${pairs[@]}"; do
+        local_path="${pair%%|*}"
+        remote_path="${pair#*|}"
+        case "$value" in
+            "$local_path"|"$local_path"/*)
+                printf '%s' "$remote_path${value#"$local_path"}"
+                return
+                ;;
+        esac
+    done
+}
+
+args=()
+for arg in "$@"; do
+    case "$arg" in
+        --*=/*)
+            mapped="$(to_remote "${arg#*=}")"
+            [ -n "$mapped" ] && arg="${arg%%=*}=$mapped"
+            ;;
+        /*)
+            mapped="$(to_remote "$arg")"
+            [ -n "$mapped" ] && arg="$mapped"
+            ;;
+    esac
+    args+=("$arg")
+done
+
+workdir="$(to_remote "$PWD")"
+[ -z "$workdir" ] && workdir="$VSCODE_LANDO_EXEC_CWD"
+
+user_args=()
+[ -n "$VSCODE_LANDO_EXEC_USER" ] && user_args=(-u "$VSCODE_LANDO_EXEC_USER")
+
 # Using docker exec with -w flag for working directory avoids shell quoting issues
-# "$@" preserves argument quoting correctly
-docker exec -i -w "$VSCODE_LANDO_EXEC_CWD" "$VSCODE_LANDO_PHP_CONTAINER" php "$@"
+docker exec -i -w "$workdir" "${user_args[@]}" "$VSCODE_LANDO_PHP_CONTAINER" php "${args[@]}"

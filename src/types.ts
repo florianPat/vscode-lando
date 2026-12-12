@@ -9,6 +9,7 @@
 import * as vscode from "vscode";
 import { LandoApp, LandoAppDetector } from "./landoAppDetector";
 import { LandoStatusMonitor } from "./landoStatusMonitor";
+import { LandoProject, encodePathMap, remoteAppRoot } from "./landoProject";
 
 /**
  * Configuration extracted from a Lando app for backward compatibility
@@ -18,6 +19,12 @@ export interface LandoConfig {
   cleanAppName: string;
   phpContainer: string;
   phpService: string;
+  /** Container directory of the app root, once the running app has been inspected */
+  workingDir?: string;
+  /** Host-to-container mappings for the PHP wrapper, see landoProject.encodePathMap */
+  pathMap?: string;
+  /** User Lando runs commands as in the PHP service */
+  execUser?: string;
 }
 
 /**
@@ -87,11 +94,31 @@ export interface CommandDependencies {
  * Converts a LandoApp to LandoConfig for backward compatibility
  */
 export function convertAppToConfig(app: LandoApp): LandoConfig {
-  const phpService = vscode.workspace.getConfiguration("lando").get("php.service", "appserver");
+  const phpService = vscode.workspace.getConfiguration("lando").get<string>("php.service") || "appserver";
   return {
     appName: app.name,
     cleanAppName: app.cleanName,
     phpService,
     phpContainer: `${app.cleanName}_${phpService}_1`
   };
+}
+
+/**
+ * Replaces the guessed service, container and paths with what the running app reports
+ */
+export function applyProjectToConfig(config: LandoConfig, project: LandoProject): void {
+  if (project.phpService) {
+    config.phpService = project.phpService.service;
+  }
+  if (project.container) {
+    config.phpContainer = project.container;
+  }
+  config.workingDir = remoteAppRoot(project) ?? project.phpService?.appMount ?? undefined;
+  config.pathMap = encodePathMap(project.mappings) || undefined;
+  config.execUser = project.user;
+}
+
+/** The container working directory: inspected, else the lando.appMount setting */
+export function getWorkingDir(config: LandoConfig): string {
+  return config.workingDir ?? vscode.workspace.getConfiguration("lando").get("appMount", "/app");
 }

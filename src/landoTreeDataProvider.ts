@@ -20,6 +20,7 @@ import { generateConnectionStrings } from './connectionString';
 import { getServiceIcon } from './serviceIcons';
 import { LandoServiceUrl } from './types';
 import { LANDO_CORE_COMMANDS } from './helpers/lando';
+import { parseLandoJson } from './landoProject';
 
 /**
  * Types of tree items that can be displayed
@@ -992,7 +993,7 @@ export class LandoTreeDataProvider implements vscode.TreeDataProvider<LandoTreeI
             return;
           }
 
-          const infoArray = JSON.parse(stdout) as LandoServiceDetails[];
+          const infoArray = parseLandoJson<LandoServiceDetails[]>(stdout);
 
           const services: LandoServiceInfo[] = [];
           const urls: LandoServiceUrl[] = [];

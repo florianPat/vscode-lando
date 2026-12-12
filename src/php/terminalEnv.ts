@@ -65,6 +65,8 @@ export async function configureTerminalEnvironment(
     // Set Lando environment variables
     newEnv["VSCODE_LANDO_PHP_CONTAINER"] = landoConfig.phpContainer;
     newEnv["VSCODE_LANDO_EXEC_CWD"] = workingDir;
+    newEnv["VSCODE_LANDO_PATH_MAP"] = landoConfig.pathMap ?? null;
+    newEnv["VSCODE_LANDO_EXEC_USER"] = landoConfig.execUser ?? null;
     
     await terminalConfig.update(envKey, newEnv, vscode.ConfigurationTarget.Workspace);
     outputChannel.appendLine(`Configured terminal environment for ${platform}: PATH prepended with ${binDir}`);

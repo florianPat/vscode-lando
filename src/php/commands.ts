@@ -7,7 +7,7 @@
  */
 
 import * as vscode from "vscode";
-import { LandoConfig } from "../types";
+import { LandoConfig, getWorkingDir } from "../types";
 import { checkLandoStatus } from "../helpers/lando";
 import { 
   getPhpWrapperPath, 
@@ -34,7 +34,7 @@ export function registerPhpCommands(
     vscode.commands.registerCommand(
       "extension.enablePhpInterpreter",
       async () => {
-        const workingDir = vscode.workspace.getConfiguration("lando").get("appMount", "/app");
+        const workingDir = getWorkingDir(landoConfig);
         const phpWrapperPath = getPhpWrapperPath(outputChannel);
         
         try {
@@ -75,7 +75,7 @@ export function registerPhpCommands(
   // Command to set up PHP alias in terminal
   context.subscriptions.push(
     vscode.commands.registerCommand("extension.setPhpEnvironment", () => {
-      const workingDir = vscode.workspace.getConfiguration("lando").get("appMount", "/app");
+      const workingDir = getWorkingDir(landoConfig);
       const terminal = vscode.window.activeTerminal;
       const phpWrapperPath = getPhpWrapperPath(outputChannel);
       
@@ -83,17 +83,17 @@ export function registerPhpCommands(
         terminal.sendText(`cd "${workspaceFolder}"`);
         if (process.platform !== "win32") {
           terminal.sendText(
-            `alias php="VSCODE_LANDO_PHP_CONTAINER='${landoConfig.phpService}' VSCODE_LANDO_EXEC_CWD='${workingDir}' ${phpWrapperPath}"`
+            `alias php="VSCODE_LANDO_PHP_CONTAINER='${landoConfig.phpContainer}' VSCODE_LANDO_EXEC_CWD='${workingDir}' ${phpWrapperPath}"`
           );
           terminal.sendText(
-            `echo "PHP now uses: ${phpWrapperPath} with container ${landoConfig.phpService}"`
+            `echo "PHP now uses: ${phpWrapperPath} with container ${landoConfig.phpContainer}"`
           );
         } else {
-          terminal.sendText(`set VSCODE_LANDO_PHP_CONTAINER=${landoConfig.phpService}`);
+          terminal.sendText(`set VSCODE_LANDO_PHP_CONTAINER=${landoConfig.phpContainer}`);
           terminal.sendText(`set VSCODE_LANDO_EXEC_CWD=${workingDir}`);
           terminal.sendText(`doskey php=${phpWrapperPath} $*`);
           terminal.sendText(
-            `echo "PHP now uses: ${phpWrapperPath} with container ${landoConfig.phpService}"`
+            `echo "PHP now uses: ${phpWrapperPath} with container ${landoConfig.phpContainer}"`
           );
         }
         vscode.window.showInformationMessage(
@@ -133,7 +133,7 @@ export function registerPhpCommands(
   // Command to refresh PHP configuration
   context.subscriptions.push(
     vscode.commands.registerCommand("extension.refreshPhpConfig", async () => {
-      const workingDir = vscode.workspace.getConfiguration("lando").get("appMount", "/app");
+      const workingDir = getWorkingDir(landoConfig);
       const phpWrapperPath = getPhpWrapperPath(outputChannel);
       await overridePhpExecutablePath(phpWrapperPath, landoConfig.phpContainer, workingDir, outputChannel);
       vscode.window.showInformationMessage("PHP configuration refreshed");
@@ -143,7 +143,7 @@ export function registerPhpCommands(
   // Command to test PHP wrapper
   context.subscriptions.push(
     vscode.commands.registerCommand("extension.testPhpWrapper", () => {
-      const workingDir = vscode.workspace.getConfiguration("lando").get("appMount", "/app");
+      const workingDir = getWorkingDir(landoConfig);
       const phpWrapperPath = getPhpWrapperPath(outputChannel);
       const terminal = vscode.window.createTerminal("PHP Test");
       terminal.sendText(`cd "${workspaceFolder}"`);

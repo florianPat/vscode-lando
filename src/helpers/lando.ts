@@ -11,6 +11,7 @@ import * as vscode from "vscode";
 import * as childProcess from "child_process";
 import { LandoApp, LandoTooling } from "../landoAppDetector";
 import { LandoServiceUrl, LandoService } from "../types";
+import { parseLandoJson } from "../landoProject";
 
 /**
  * Core Lando commands that are not tooling commands.
@@ -60,7 +61,7 @@ export async function checkLandoStatus(
       timeout: 10000,
     });
 
-    const containers = JSON.parse(result);
+    const containers = parseLandoJson<Array<{ service: string; running: boolean }>>(result);
     outputChannel.appendLine(
       `Lando containers: ${JSON.stringify(containers, null, 2)}`
     );
@@ -251,10 +252,10 @@ export async function getLandoUrls(
       timeout: 15000,
     });
 
-    const services = JSON.parse(result) as Array<{
+    const services = parseLandoJson<Array<{
       service: string;
       urls?: string[];
-    }>;
+    }>>(result);
 
     for (const service of services) {
       if (service.urls && service.urls.length > 0) {
@@ -296,10 +297,10 @@ export async function getLandoServices(
       timeout: 15000,
     });
 
-    const serviceData = JSON.parse(result) as Array<{
+    const serviceData = parseLandoJson<Array<{
       service: string;
       type?: string;
-    }>;
+    }>>(result);
 
     for (const service of serviceData) {
       services.push({

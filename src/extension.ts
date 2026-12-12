@@ -20,7 +20,8 @@ import {
   getStateLabel,
 } from "./landoStatusMonitor";
 import { LandoTreeDataProvider } from "./landoTreeDataProvider";
-import { CommandDependencies, convertAppToConfig } from "./types";
+import { CommandDependencies, LandoConfig, applyProjectToConfig, convertAppToConfig } from "./types";
+import { inspectLandoProject } from "./landoProject";
 import { registerAllCommands, registerAllCommandsWithPhp } from "./commands";
 import { 
   setupDockerMode, 
@@ -214,28 +215,43 @@ function createCommandDependencies(): CommandDependencies {
  */
 async function checkAndStartLando(
   workspaceFolder: string,
-  context: vscode.ExtensionContext
+  context: vscode.ExtensionContext,
+  landoConfig: LandoConfig
 ): Promise<void> {
   const activeApp = activeLandoApp;
   if (!activeApp) {
     return;
   }
   
-  const landoConfig = convertAppToConfig(activeApp);
-  
+  const inspectAndSetup = async () => {
+    try {
+      const configured = vscode.workspace.getConfiguration("lando").get<string>("php.service") || undefined;
+      const project = await inspectLandoProject(activeApp, configured);
+      applyProjectToConfig(landoConfig, project);
+      outputChannel.appendLine(
+        `PHP container: ${landoConfig.phpContainer}, working directory: ${landoConfig.workingDir ?? "(lando.appMount)"}`
+      );
+    } catch (error) {
+      outputChannel.appendLine(`Could not inspect the Lando app, using settings: ${error}`);
+    }
+    await setupDockerMode(context, workspaceFolder, landoConfig, outputChannel);
+  };
+
   try {
     // Check if Lando app is running
     const isRunning = await checkLandoStatus(workspaceFolder, landoConfig.appName, outputChannel);
     
     if (isRunning) {
       outputChannel.appendLine("Lando app is running");
-      await setupDockerMode(context, workspaceFolder, landoConfig, outputChannel);
+      await inspectAndSetup();
       vscode.window.showInformationMessage(
         `Lando app ready (${landoConfig.appName})`
       );
       
       // Check and reload PHP plugins for already running Lando
       await checkAndReloadPhpPlugins(outputChannel);
+    } else if (!vscode.workspace.getConfiguration("lando").get("autoStart", false)) {
+      outputChannel.appendLine("Lando app is not running and lando.autoStart is off");
     } else {
       outputChannel.appendLine("Lando app is not running - starting...");
       
@@ -250,7 +266,7 @@ async function checkAndStartLando(
       
       if (landoStarted) {
         outputChannel.appendLine("Lando started successfully");
-        await setupDockerMode(context, workspaceFolder, landoConfig, outputChannel);
+        await inspectAndSetup();
         vscode.window.showInformationMessage(
           `Lando app ready (${landoConfig.appName})`
         );
@@ -390,7 +406,7 @@ export async function activate(context: vscode.ExtensionContext) {
   outputChannel.appendLine(`Container name: ${landoConfig.phpContainer}`);
 
   // Check Lando status and start if needed
-  checkAndStartLando(activeApp.rootPath, context);
+  checkAndStartLando(activeApp.rootPath, context, landoConfig);
   
   // Register all commands including PHP integration
   const deps = createCommandDependencies();

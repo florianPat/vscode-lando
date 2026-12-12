@@ -19,6 +19,7 @@ import {
   isRunning as isStateRunning,
   isBusy as isStateBusy,
 } from './landoAppState';
+import { parseLandoJson } from './landoProject';
 
 // Re-export state machine types for convenience
 export {
@@ -516,7 +517,7 @@ export class LandoStatusMonitor implements vscode.Disposable {
         timeout: this.config.commandTimeout
       });
 
-      const containers = JSON.parse(stdout) as LandoContainer[];
+      const containers = parseLandoJson<LandoContainer[]>(stdout);
       return containers;
     } catch (error) {
       this.log(`Error getting Lando containers: ${error}`);

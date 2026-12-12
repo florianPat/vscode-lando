@@ -53,6 +53,7 @@ Seamlessly integrate [Lando](https://lando.dev) local development environments w
 - **PHP Interpreter**: Seamlessly configures VS Code to use PHP from Lando containers
 - **Terminal Integration**: Automatically sets up PHP aliases in new terminals
 - **Task Interception**: Automatically redirects PHP commands in VS Code tasks to use Lando
+- **Real path mappings**: Reads the PHP container's mounts from Docker, so compose apps with `app_mount: disabled` and several mounted directories work; host paths passed to PHP are translated into the container (on Windows through `bin/php-paths.ps1`)
 
 #### ⚙️ **Configuration & Management**
 - **Multi-App Support**: Detects multiple Lando apps in workspace, switch between them easily
@@ -163,10 +164,10 @@ Configure the extension behavior in your VS Code settings:
 ```jsonc
 {
   // Core settings
-  "lando.appMount": "/app",         // Working directory in container
+  "lando.appMount": "/app",         // Working directory in container when its mounts cannot be read
   "lando.autoStart": false,         // Auto-start Lando apps on activation
   "lando.php.enabled": true,        // Enable/disable Lando PHP interpreter
-  "lando.php.service": "appserver", // Default PHP service name
+  "lando.php.service": "",          // PHP service; empty detects php, appserver or a PHP-typed service
 
   // App detection
   "lando.detection.maxDepth": 3,              // Max directory depth to search

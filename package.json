@@ -478,7 +478,7 @@
         "lando.appMount": {
           "type": "string",
           "default": "/app",
-          "description": "The app directory inside the Lando container"
+          "description": "The app directory inside the PHP container, used only when the running container's mounts cannot be read"
         },
         "lando.autoStart": {
           "type": "boolean",
@@ -492,8 +492,8 @@
         },
         "lando.php.service": {
           "type": "string",
-          "default": "appserver",
-          "description": "The Lando service used for PHP execution"
+          "default": "",
+          "description": "The Lando service used for PHP execution. Empty: php, else appserver, else the first service with a PHP type."
         },
         "lando.php.reloadPlugins": {
           "type": "boolean",
